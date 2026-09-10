@@ -28,7 +28,9 @@
   let activeIndex = 0;
   let clinicianPhase = "queue";
   let clinicianWheelLockedUntil = 0;
-  let teamPhase = "team";
+  const teamDefaultPhase = teamScene?.dataset.teamDefault === "engagement" ? "engagement" : "team";
+  const teamClickOnly = teamScene?.hasAttribute("data-team-click-only") || false;
+  let teamPhase = teamDefaultPhase;
   let teamWheelLockedUntil = 0;
   let tractionPhotoTimer;
 
@@ -78,7 +80,7 @@
     }
 
     if (activeIndex === 5 && previousIndex !== 5) {
-      setTeamPhase(previousIndex > 5 ? "engagement" : "team");
+      setTeamPhase(teamClickOnly ? teamDefaultPhase : previousIndex > 5 ? "engagement" : "team");
     }
 
     document.dispatchEvent(new CustomEvent("deck:scene", { detail: { index: activeIndex, id } }));
@@ -110,7 +112,7 @@
         setClinicianPhase("review");
         return;
       }
-      if (activeIndex === 5 && teamPhase === "team") {
+      if (!teamClickOnly && activeIndex === 5 && teamPhase === "team") {
         setTeamPhase("engagement");
         return;
       }
@@ -122,7 +124,7 @@
         setClinicianPhase("queue");
         return;
       }
-      if (activeIndex === 5 && teamPhase === "engagement") {
+      if (!teamClickOnly && activeIndex === 5 && teamPhase === "engagement") {
         setTeamPhase("team");
         return;
       }
@@ -494,7 +496,7 @@
       const eventTarget = event.target instanceof Node ? event.target : null;
       const isTeamInteraction = activeIndex === 5
         || Boolean(eventTarget && teamScene?.contains(eventTarget));
-      if (!isTeamInteraction || Math.abs(event.deltaY) < 12) return;
+      if (teamClickOnly || !isTeamInteraction || Math.abs(event.deltaY) < 12) return;
       const now = performance.now();
       if (now < teamWheelLockedUntil) {
         event.preventDefault();
