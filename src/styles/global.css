@@ -4356,6 +4356,20 @@ button:focus-visible {
   margin-top: 2.5rem;
 }
 
+.clinic-research-card {
+  margin-top: 1rem;
+  scroll-margin-top: 7rem;
+}
+
+.clinic-research-card p {
+  max-width: 68ch;
+}
+
+.clinic-research-card a {
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
 .clinic-benefits {
   display: grid;
   border-top: 1px solid var(--line-dark);
